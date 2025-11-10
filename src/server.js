@@ -10,10 +10,13 @@ app.use('/users', userRouter);
 app.use('/workspaces', workspaceRouter);
 app.use('/billing', billingRouter);
 
-// Minimal error handler (intentionally generic to meet requirement #4)
+// Minimal error handler (still intentionally generic, but now returns consistent shape)
 app.use((err, req, res, next) => {
-  console.error('Unhandled Error:', err.message);
-  res.status(500).json({ error: 'Something went wrong' });
+  const status = err.statusCode || 500;
+  const code = err.code || 'INTERNAL_ERROR';
+  const message = err.message || 'Something went wrong';
+  console.error('Unhandled Error:', code, message);
+  res.status(status).json({ code, message });
 });
 
 const port = process.env.PORT || 3000;
