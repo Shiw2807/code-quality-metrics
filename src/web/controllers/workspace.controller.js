@@ -31,7 +31,10 @@ export async function createWorkspace(req, res, next) {
 export async function getAllWorkspaces(req, res, next) {
   try {
     const list = await WorkspaceService.listWorkspaces();
-    res.json(list);
+    const { page, pageSize } = req.pagination ?? { page: 1, pageSize: 50 };
+    const start = (page - 1) * pageSize;
+    const paged = list.slice(start, start + pageSize);
+    res.json({ items: paged, page, pageSize, total: list.length });
   } catch (err) {
     next(err);
   }
